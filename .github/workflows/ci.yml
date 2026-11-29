@@ -53,6 +53,24 @@ jobs:
           NODE_ENV: production
         run: npm run build
 
+  standard:
+    # Frontend Standard V1.0: vendored, hash-pinned checkers (no private-repo access needed).
+    name: Frontend standard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Vendored checkers are unmodified
+        working-directory: scripts/frontend-standard
+        run: sha256sum -c SHA256SUMS
+      - name: Frontend Standard V1.0 mandatory rules (check.mjs)
+        run: node scripts/frontend-standard/check.mjs .
+
   release:
     name: Release artifact
     needs: validate
