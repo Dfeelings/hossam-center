@@ -68,6 +68,13 @@ export const InfiniteSlider = () => {
           animation: scroll 30s linear infinite; /* Longer time for slower scroll */
         }
 
+        /* Reduced motion: stop the loop; the first set of logos stays in place. */
+        @media (prefers-reduced-motion: reduce) {
+          .animate-infinite-slider {
+            animation: none;
+          }
+        }
+
         @keyframes scroll {
           0% {
             transform: translateX(0);
