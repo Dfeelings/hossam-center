@@ -37,7 +37,7 @@ function reduceBlocks(source: string): string[] {
 describe('reduced motion', () => {
   const sources = ROOTS.flatMap(files).map((path) => ({ path, source: readFileSync(path, 'utf8') }));
   const infinite = sources.flatMap(({ path, source }) =>
-    [...source.matchAll(/(\.[\w-]+)\s*\{[^}]*animation:[^;}]*\binfinite\b/g)].map((m) => ({ path, source, cls: m[1] })),
+    Array.from(source.matchAll(/(\.[\w-]+)\s*\{[^}]*animation:[^;}]*\binfinite\b/g)).map((m) => ({ path, source, cls: m[1] })),
   );
 
   it('finds the infinite animations it guards', () => {
