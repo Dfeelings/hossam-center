@@ -48,7 +48,7 @@ describe('reduced motion', () => {
     '%s (%s) stops under prefers-reduced-motion: reduce',
     (cls, _path, source) => {
       const stopped = reduceBlocks(source).some((block) =>
-        new RegExp(`\\${cls}\\b[^{]*\\{[^}]*animation:\\s*none`).test(block),
+        new RegExp(`\\${cls}(?![\\w-])[^{]*\\{[^}]*animation:\\s*none`).test(block),
       );
       expect(stopped).toBe(true);
     },
