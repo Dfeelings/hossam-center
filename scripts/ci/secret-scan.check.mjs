@@ -7,6 +7,9 @@ import { scan } from "./secret-scan.mjs";
 const run = (files, allow = []) => scan(Object.keys(files), (f) => files[f], "2026-12-02", allow).map((x) => `${x.file}:${x.rule}`);
 const gkey = "AIza" + "Q".repeat(35);
 const pkBody = Array.from({ length: 6 }, () => "M".repeat(64)).join("\n");
+// PEM markers assembled at runtime so no secret scanner (this one or a project's own) sees a literal marker here.
+const BEGIN = ["-----BEGIN", "PRIVATE", "KEY-----"].join(" ");
+const END = ["-----END", "PRIVATE", "KEY-----"].join(" ");
 
 test("a Google API key in any text file fails, even under a misleading name", () => assert.deepEqual(run({ "apple-icon.png": `GOOGLE_PLACES_API_KEY=${gkey}\n` }), ["apple-icon.png:google-api-key", "apple-icon.png:server-secret-assignment"]));
 test("provider token formats fail", () => {
@@ -14,8 +17,8 @@ test("provider token formats fail", () => {
   assert.deepEqual(run({ "b.md": `key AKIA${"B".repeat(16)}` }), ["b.md:aws-access-key"]);
 });
 test("a real-length private key fails; a short documentation placeholder passes", () => {
-  assert.deepEqual(run({ "k.pem": `-----BEGIN PRIVATE KEY-----\n${pkBody}\n-----END PRIVATE KEY-----\n` }), ["k.pem:private-key"]);
-  assert.deepEqual(run({ "docs/x.md": '"private_key": "-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n"' }), []);
+  assert.deepEqual(run({ "k.pem": `${BEGIN}\n${pkBody}\n${END}\n` }), ["k.pem:private-key"]);
+  assert.deepEqual(run({ "docs/x.md": `"private_key": "${BEGIN}\\n...\\n${END}\\n"` }), []);
 });
 test("an env dump under another name fails; .env.example and shell scripts pass", () => {
   assert.deepEqual(run({ "env.download": "A_ONE=1\nB_TWO=2\nC_THREE=3\n" }), ["env.download:env-dump"]);
