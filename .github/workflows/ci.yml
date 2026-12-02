@@ -73,7 +73,7 @@ jobs:
 
   release:
     name: Release artifact
-    needs: validate
+    needs: [validate, standard, dependency-audit]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -156,3 +156,27 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
+
+  dependency-audit:
+    # Fails on any critical advisory (all dependencies) or any high advisory in production dependencies,
+    # unless listed with reason/owner/expiry (<= 30 days) in security/audit-allowlist.json. Fails closed.
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Audit gate self-test (fixtures)
+        run: node --test scripts/ci/audit-gate.check.mjs
+      - name: Audit gate
+        run: node scripts/ci/audit-gate.mjs
+      - name: Secret scan self-test (fixtures)
+        run: node --test scripts/ci/secret-scan.check.mjs
+      - name: Secret scan (every tracked file)
+        run: node scripts/ci/secret-scan.mjs
