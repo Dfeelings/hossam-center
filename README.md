@@ -28,4 +28,4 @@ npm audit
 - Blog, privacy, and terms content lives under `src/content`.
 - The app currently does not require application environment variables.
 - Storybook tooling was removed from `package.json` to keep npm audit clean; legacy story files remain for reference.
-- `next` is temporarily on a patched canary release to keep `npm audit` clean until stable Next ships the nested PostCSS fix.
+- `next` is pinned to stable `16.4.6` (the canary pin was retired when 16.4.6 shipped the fix); production runs Node 24.22.3.
